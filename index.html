@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>CUET UG Business Mock 2 · Hard</title>
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(-45deg, #e0f2fe, #f0fdf4, #fef9c3, #ede9fe);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      color: #0f172a;
+      overflow-x: hidden;
+      transition: background 0.2s, color 0.2s;
+      opacity: 0;
+      animation: pageFadeIn 0.5s ease-out forwards;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes pageFadeIn {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    body.dark {
+      background: #020617;
+      color: #e2e8f0;
+    }
+    body.dark .card-modern {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(16px);
+      border-color: rgba(51, 65, 85, 0.6);
+    }
+    body.dark .card-header {
+      background: transparent;
+      border-bottom-color: #334155;
+      color: #f1f5f9;
+    }
+    body.dark .option-item {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    body.dark .option-item.active-opt {
+      background: linear-gradient(135deg, #1e3a8a, #1e40af);
+      color: white;
+    }
+    body.dark .q-text {
+      background: #1e293b;
+      border-left-color: #f59e0b;
+      color: #f8fafc;
+    }
+    body.dark .pal-num {
+      background: #334155;
+      color: #f1f5f9;
+    }
+    body.dark .analysis-box {
+      background: #0f172a;
+    }
+    body.dark .correct-opt {
+      background: #064e3b !important;
+      border-color: #10b981 !important;
+      color: #ccf0e6;
+    }
+    body.dark .wrong-opt {
+      background: #7f1a1a !important;
+      border-color: #f87171 !important;
+      color: #ffe0e0;
+    }
+    body.dark .notice-banner {
+      background: #2d1f00;
+      color: #ffedd5;
+      border-left-color: #fb923c;
+    }
+    body.dark .question-image-container {
+      background-color: rgba(30, 41, 59, 0.6);
+    }
+    :root {
+      --nta-primary: #0f3b2c;
+      --nta-accent: #e67e22;
+      --nta-success: #10b981;
+      --nta-danger: #ef4444;
+      --nta-gold: #fbbf24;
+    }
+    .card-modern {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+      transition: all 0.25s ease;
+      overflow: hidden;
+    }
+    .card-modern:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    }
+    .card-header {
+      padding: 18px 20px;
+      background: transparent;
+      border-bottom: 1px solid #eef2ff;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .loader-spinner {
+      width: 56px;
+      height: 56px;
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      border-top: 4px solid var(--nta-accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .app-header {
+      background: linear-gradient(135deg, #0f3b2c 0%, #1e5a4a 100%);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo i {
+      font-size: 1.8rem;
+      color: #facc15;
+    }
+    .logo h2 {
+      font-size: 1rem;
+      color: white;
+      font-weight: 700;
+    }
+    .badge-user {
+      background: #1e6b66;
+      padding: 6px 14px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: white;
+    }
+    .version-tag {
+      font-size: 0.7rem;
+      background: #1e6b66;
+      border-radius: 20px;
+      padding: 2px 10px;
+      color: #ffe6b3;
+      margin-left: 8px;
+    }
+    .moving-headline {
+      background: #facc15;
+      color: #0f172a;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 30px;
+      margin: 8px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: moveHeadline 12s linear infinite;
+    }
+    @keyframes moveHeadline {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .welcome-hero {
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .welcome-hero i {
+      font-size: 4rem;
+      color: var(--nta-primary);
+      background: #dcfce7;
+      padding: 20px;
+      border-radius: 60px;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(11, 59, 63, 0.2); }
+      70% { box-shadow: 0 0 0 12px rgba(11, 59, 63, 0); }
+      100% { box-shadow: 0 0 0 0; }
+    }
+    .input-group {
+      background: #f1f5f9;
+      border-radius: 60px;
+      padding: 4px 18px;
+      display: flex;
+      align-items: center;
+      margin: 20px 0;
+      border: 1px solid #e2e8f0;
+    }
+    .input-group input {
+      border: none;
+      background: transparent;
+      padding: 14px 12px;
+      font-size: 1rem;
+      flex: 1;
+      outline: none;
+      font-weight: 500;
+    }
+    .btn-block {
+      width: 100%;
+      padding: 15px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0f3b2c, #1e5a4a);
+      color: white;
+      transition: all 0.2s ease;
+    }
+    .btn-block:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(15, 118, 110, 0.3);
+    }
+    .btn-block:active {
+      transform: scale(0.96);
+    }
+    .btn-outline {
+      background: white;
+      border: 1.5px solid #cbd5e1;
+      color: #1e293b;
+    }
+    body.dark .btn-outline {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f1f5f9;
+    }
+    .flex-btns {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .flex-btns button {
+      flex: 1;
+      margin-top: 0;
+    }
+    .question-panel {
+      padding: 20px;
+    }
+    .q-text {
+      font-size: 1.1rem;
+      font-weight: 500;
+      line-height: 1.5;
+      background: linear-gradient(135deg, #fff7ed, #fffbeb);
+      padding: 20px;
+      border-radius: 24px;
+      margin: 16px 0;
+      border-left: 6px solid #f97316;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+    .chapter-tag {
+      display: inline-block;
+      background: #0f3b2c;
+      color: white;
+      padding: 4px 14px;
+      border-radius: 40px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .lang-btn-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lang-btn-sm {
+      padding: 6px 16px;
+      border-radius: 30px;
+      border: none;
+      background: #e2e8f0;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .lang-btn-sm.active-lang {
+      background: var(--nta-primary);
+      color: white;
+    }
+    .option-item {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      border: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .option-item:hover {
+      transform: scale(1.02);
+      border-color: #0f3b2c;
+    }
+    .option-item.active-opt {
+      background: linear-gradient(135deg, #0f3b2c, #1e5a4a);
+      color: white;
+      transform: scale(1.03);
+    }
+    .correct-opt {
+      background: #d1fae5 !important;
+      border: 2px solid #10b981 !important;
+      cursor: default;
+    }
+    .wrong-opt {
+      background: #fee2e2 !important;
+      border: 2px solid #ef4444 !important;
+      cursor: default;
+    }
+    .opt-letter {
+      font-weight: 800;
+      background: white;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      margin-bottom: 12px;
+    }
+    .action-btn {
+      flex: 1;
+      padding: 14px 8px;
+      border-radius: 50px;
+      background: #f1f5f9;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .primary-btn {
+      background: var(--nta-primary);
+      color: white;
+    }
+    .timer-circle {
+      background: radial-gradient(circle at center, #111827, #000);
+      border: 2px solid #facc15;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-family: monospace;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #facc15;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.5);
+    }
+    .palette-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 8px;
+      padding: 16px;
+    }
+    .pal-num {
+      background: #f1f5f9;
+      border-radius: 12px;
+      aspect-ratio: 1/1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pal-num:hover {
+      transform: scale(1.1);
+    }
+    .pal-answered {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+    }
+    .pal-marked {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+    }
+    .pal-visited {
+      background: #64748b;
+      color: white;
+    }
+    .pal-current {
+      border: 3px solid var(--nta-primary);
+      background: #e0e7ff;
+      transform: scale(1.02);
+    }
+    .pal-wrong-review {
+      background: #ef4444 !important;
+      color: white !important;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .legend {
+      display: flex;
+      justify-content: space-evenly;
+      padding: 12px;
+      border-top: 1px solid #eef2ff;
+      font-size: 0.7rem;
+      flex-wrap: wrap;
+    }
+    .legend-color {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+    .analysis-box {
+      background: #eef2ff;
+      border-radius: 24px;
+      padding: 12px;
+      margin: 12px;
+    }
+    .dark-toggle {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .notice-banner {
+      background: #ffedd5;
+      border-left: 6px solid #f97316;
+      padding: 12px 16px;
+      border-radius: 20px;
+      margin: 12px 0;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    #floatingNav {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      gap: 10px;
+      z-index: 999;
+    }
+    #floatingNav button {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: none;
+      background: #0f3b2c;
+      color: white;
+      font-size: 1.2rem;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    #floatingNav button:active {
+      transform: scale(0.9);
+    }
+    .result-highlight {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #10b981;
+      text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+    }
+    body.dark .lang-btn-sm {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    body.dark .lang-btn-sm.active-lang {
+      background: var(--nta-primary);
+      color: white;
+    }
+    @media (max-width: 480px) {
+      .timer-circle { font-size: 1.2rem; padding: 6px 14px; }
+      .q-text { font-size: 1rem; }
+      .btn-block { padding: 14px; }
+      .card-header { flex-direction: column; align-items: stretch; }
+      #floatingNav button { width: 45px; height: 45px; }
+      .palette-grid { grid-template-columns: repeat(8, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div id="loadingOverlay" class="loading-overlay hidden">
+  <div class="loader-spinner"></div>
+  <div id="loadingMessage" style="color:white; margin-top:20px;">Loading...</div>
+</div>
+
+<div class="app-header">
+  <div class="logo"><i class="fas fa-briefcase"></i><h2>CUET UG Business Studies 2026 <span class="version-tag"><i class="fas fa-bolt"></i> Mock 2</span></h2></div>
+  <div style="display: flex; align-items: center; gap: 10px;">
+    <button id="darkModeToggle" class="dark-toggle"><i class="fas fa-moon"></i></button>
+    <div class="badge-user" id="headerNameDisplay"><i class="fas fa-id-card"></i> Candidate</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="moving-headline">
+    ⚡ Use Chrome for best experience · 50 Questions | Attempt only 40 | +5 / -1 | 45 Min ⚡
+  </div>
+
+  <div id="welcomePanel" class="card-modern">
+    <div class="welcome-hero">
+      <i class="fas fa-chart-pie"></i>
+      <h2 style="margin: 16px 0;">CUET UG Business Studies Mock 2<br>Hard Level (Latest Pattern)</h2>
+      <p style="color:#475569;">⚡ 50 प्रश्न | केवल 40 प्रयास | +5 / -1 | 45 मिनट | Principles · Finance · Marketing</p>
+      <div class="notice-banner">
+        <i class="fas fa-info-circle" style="font-size:1.2rem;"></i>
+        <span>⚠️ CUET पैटर्न आधारित। Join <a href="https://t.me/MOCK_2026" target="_blank" style="color:#0f3b2c; font-weight:700;">@MOCK_2026</a> अपडेट के लिए।</span>
+      </div>
+      <div class="input-group"><i class="fas fa-user-pen"></i><input type="text" id="candidateNameField" placeholder="Enter Roll No. / Name" autocomplete="off"></div>
+      <button id="proceedToInstBtn" class="btn-block"><i class="fas fa-arrow-right"></i> Start Exam</button>
+      <div class="flex-btns">
+        <button id="viewLiveLeaderboardBtn" class="btn-block btn-outline"><i class="fas fa-trophy"></i> Leaderboard</button>
+        <button id="quickStatsBtn" class="btn-block btn-outline"><i class="fas fa-chart-line"></i> My Stats</button>
+      </div>
+      <div id="resumeSection" class="hidden" style="margin-top: 16px;">
+        <button id="resumeMockBtn" class="btn-block" style="background:#d97706;"><i class="fas fa-play-circle"></i> Resume Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="instructionsPanel" class="card-modern hidden">
+    <div class="card-header"><i class="fas fa-circle-info"></i> Exam Instructions (Business Studies Hard 2026)</div>
+    <div style="padding: 20px;">
+      <ul style="margin-left: 20px; line-height: 1.8;">
+        <li><i class="fas fa-check-circle" style="color:#10b981;"></i> Total 50 Questions. You can attempt maximum 40.</li>
+        <li><i class="fas fa-ban"></i> Wrong Answer: -1, Correct: +5 Marks.</li>
+        <li><i class="fas fa-language"></i> Questions in Hindi & English. Toggle to switch.</li>
+        <li><i class="fas fa-lightbulb"></i> Hint & Explanation for every question.</li>
+        <li><i class="fas fa-stopwatch"></i> Strict 45 min timer · Auto-submit.</li>
+        <li><i class="fas fa-chart-simple"></i> Report, Leaderboard, Answer Review.</li>
+      </ul>
+      <div class="action-row" style="margin-top: 24px;">
+        <button id="confirmStartExam" class="action-btn primary-btn">I Agree & Start</button>
+        <button id="backToWelcomeBtn" class="action-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="testPanel" class="hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+      <span style="background:white; padding: 8px 16px; border-radius: 60px; font-weight:600;"><i class="fas fa-list"></i> Q <span id="currentQno">1</span>/50</span>
+      <div class="timer-circle" id="liveTimer">45:00</div>
+      <span style="background:#fef3c7; padding: 8px 16px; border-radius: 60px; font-weight:600;"><span id="attemptedCountBadge">0</span>/40</span>
+    </div>
+    <div class="card-modern">
+      <div class="card-header">
+        <span><i class="fas fa-microscope"></i> <span id="sectionLabel">Section</span></span>
+        <span><span id="difficultyBadge" style="background:#fef3c7; padding:4px 12px; border-radius:40px; font-size:0.7rem;">⚡ Hard</span></span>
+      </div>
+      <div class="question-panel">
+        <div class="lang-btn-group">
+          <button id="langHiBtn" class="lang-btn-sm active-lang">हिन्दी</button>
+          <button id="langEnBtn" class="lang-btn-sm">English</button>
+        </div>
+        <div id="chapterTagDisplay" class="chapter-tag">Topic</div>
+        <div id="questionText" class="q-text">Loading question...</div>
+        <div id="optionsList"></div>
+        <div class="action-row">
+          <button id="prevQMobile" class="action-btn"><i class="fas fa-chevron-left"></i> Previous</button>
+          <button id="nextQMobile" class="action-btn">Next <i class="fas fa-chevron-right"></i></button>
+          <button id="markReviewMobile" class="action-btn warning-btn"><i class="fas fa-flag"></i> Mark</button>
+          <button id="hintBtnMobile" class="action-btn hint-btn"><i class="fas fa-lightbulb"></i> Hint</button>
+          <button id="clearMobile" class="action-btn"><i class="fas fa-eraser"></i> Clear</button>
+        </div>
+        <button id="saveAndNextMobile" class="btn-block primary-btn" style="margin-top:6px;"><i class="fas fa-save"></i> Save & Next</button>
+      </div>
+    </div>
+    <div class="card-modern">
+      <div class="card-header">📊 Question Palette & Analysis</div>
+      <div id="paletteGrid" class="palette-grid"></div>
+      <div class="legend">
+        <span><span class="legend-color" style="background:#10b981;"></span> Answered</span>
+        <span><span class="legend-color" style="background:#f59e0b;"></span> Marked</span>
+        <span><span class="legend-color" style="background:#64748b;"></span> Visited</span>
+        <span><span class="legend-color" style="background:#ef4444;"></span> Wrong (Review)</span>
+      </div>
+      <div class="analysis-box" id="livePerformanceBox">
+        <i class="fas fa-chart-line"></i> Attempted: <span id="attemptCount">0</span>/40 | Unanswered: <span id="unansweredCount">50</span> | <span id="trendMsg">—</span>
+      </div>
+      <div style="padding: 16px;">
+        <button id="finalSubmitTestBtn" class="btn-block" style="background: #dc2626;"><i class="fas fa-check-double"></i> Submit Exam</button>
+        <button id="pauseSaveBtn" class="btn-block btn-outline" style="margin-top:8px;"><i class="fas fa-pause-circle"></i> Save Progress</button>
+        <button id="fullScreenBtn" class="btn-block btn-outline" style="margin-top:8px;"><i class="fas fa-expand"></i> Focus Mode</button>
+        <div class="flex-btns" style="margin-top:12px;">
+          <button id="quickNavBtn" class="action-btn"><i class="fas fa-random"></i> Unanswered</button>
+          <button id="jumpMarkedBtn" class="action-btn"><i class="fas fa-flag"></i> Marked</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultPanel" class="card-modern hidden"></div>
+</div>
+
+<div id="floatingNav">
+  <button id="floatPrevBtn"><i class="fas fa-chevron-left"></i></button>
+  <button id="floatNextBtn"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzH1r2SCsbNBCO2ae-E0llDwWOHhKy0lnq-lTAoFNZt16Oy21rNMnYCbZTY_efxQ4Sn_w/exec';
+    const CURRENT_TEST_CODE = 'CUETBS02';
+    const CURRENT_TEST_NAME = 'CUET UG Business Studies Mock 2';
+    const TOTAL_QS = 50;
+    const MAX_ATTEMPT = 40;
+    
+    const QUESTIONS = [
+      { cat:"Principles of Management", text_hi:"अभिकथन (A): समन्वय प्रबंध का कोई अलग कार्य नहीं है।\nकारण (R): यह प्रबंध का सार है जिसकी आवश्यकता सभी स्तरों पर होती है।", text_en:"Assertion (A): Coordination is not a separate function of management.\nReason (R): It is the essence of management required at all levels.", opts_hi:["A और R दोनों सही हैं, और R, A की सही व्याख्या है।","A और R दोनों सही हैं, लेकिन R, A की सही व्याख्या नहीं है।","A सही है, लेकिन R गलत है।","A गलत है, लेकिन R सही है।"], opts_en:["Both A and R are true, and R is the correct explanation of A.","Both A and R are true, but R is not the correct explanation of A.","A is true, but R is false.","A is false, but R is true."], correct:0, correctAns:"Both A and R are true, and R is the correct explanation of A.", explanation_hi:"समन्वय सभी कार्यों को जोड़ता है, इसलिए इसे प्रबंध का सार कहा जाता है।", explanation_en:"Coordination binds all functions, hence it is the essence of management.", hint_hi:"'माला में धागा' रूपक याद करें।", hint_en:"Think about the 'Thread in a Garland' metaphor." },
+      { cat:"Principles of Management", text_hi:"वैज्ञानिक प्रबंध की तकनीकों का मिलान करें:\n1. पद्धति अध्ययन - i. अनावश्यक गतिविधियाँ हटाना\n2. गति अध्ययन - ii. कार्य का सर्वोत्तम तरीका\n3. थकान अध्ययन - iii. विश्राम की मात्रा\n4. समय अध्ययन - iv. मानक समय", text_en:"Match Scientific Management techniques:\n1. Method Study - i. Eliminate unnecessary movements\n2. Motion Study - ii. One best way to do a job\n3. Fatigue Study - iii. Rest intervals\n4. Time Study - iv. Standard time", opts_hi:["1-ii, 2-i, 3-iii, 4-iv","1-i, 2-ii, 3-iii, 4-iv","1-iv, 2-iii, 3-ii, 4-i","1-iii, 2-iv, 3-i, 4-ii"], opts_en:["1-ii, 2-i, 3-iii, 4-iv","1-i, 2-ii, 3-iii, 4-iv","1-iv, 2-iii, 3-ii, 4-i","1-iii, 2-iv, 3-i, 4-ii"], correct:0, correctAns:"1-ii, 2-i, 3-iii, 4-iv", explanation_hi:"पद्धति सर्वोत्तम तरीका, गति अनावश्यक हलचल हटाना।", explanation_en:"Method = best way, Motion = remove unnecessary movements.", hint_hi:"'पद्धति' का अर्थ 'तरीका' है।", hint_en:"'Method' means 'way'." },
+      { cat:"Principles of Management", text_hi:"फेयोल का सिद्धांत: 'एक अधीनस्थ को केवल एक ही उच्चाधिकारी से आदेश प्राप्त करने चाहिए।'", text_en:"Fayol's principle: 'A subordinate should receive orders from only one superior.'", opts_hi:["निर्देश की एकात्मकता","आदेश की एकात्मकता","विकेन्द्रीकरण","समता"], opts_en:["Unity of Direction","Unity of Command","Decentralization","Equity"], correct:1, correctAns:"Unity of Command", explanation_hi:"दोहरी अधीनता भ्रम पैदा करती है।", explanation_en:"Dual subordination creates confusion.", hint_hi:"'एक अधीनस्थ, एक बॉस'।", hint_en:"'One subordinate, one boss'." },
+      { cat:"Principles of Management", text_hi:"प्रबंध एक अमूर्त शक्ति है। यह किस विशेषता को दर्शाता है?", text_en:"Management is an intangible force. Which characteristic?", opts_hi:["गतिशील कार्य","लक्ष्य-उन्मुख","अमूर्त","समूह गतिविधि"], opts_en:["Dynamic function","Goal-oriented","Intangible","Group activity"], correct:2, correctAns:"Intangible", explanation_hi:"प्रबंध को देखा नहीं जा सकता, केवल महसूस किया जा सकता है।", explanation_en:"Management cannot be seen, only felt.", hint_hi:"जिसे छुआ न जा सके।", hint_en:"Something you cannot touch." },
+      { cat:"Business Environment", text_hi:"जब RBI रेपो रेट बढ़ाता है, तो यह किस आयाम का उदाहरण है?", text_en:"RBI increases Repo Rate. Which dimension of business environment?", opts_hi:["सामाजिक","तकनीकी","आर्थिक","राजनीतिक"], opts_en:["Social","Technological","Economic","Political"], correct:2, correctAns:"Economic", explanation_hi:"ब्याज दरें आर्थिक वातावरण का हिस्सा हैं।", explanation_en:"Interest rates are part of the economic environment.", hint_hi:"ब्याज दर = अर्थव्यवस्था।", hint_en:"Interest rate = economy." },
+      { cat:"Planning", text_hi:"'बजट' किस प्रकार की योजना है?", text_en:"What type of plan is a 'Budget'?", opts_hi:["एकल-उपयोग योजना","स्थायी योजना","रणनीति","नियम"], opts_en:["Single-use plan","Standing plan","Strategy","Rule"], correct:0, correctAns:"Single-use plan", explanation_hi:"बजट एक विशिष्ट अवधि के लिए बनाया जाता है और पुन: उपयोग नहीं होता।", explanation_en:"Budgets are for a specific period and not reused.", hint_hi:"हर साल नया बजट बनता है।", hint_en:"New budget every year." },
+      { cat:"Planning", text_hi:"नियोजन भविष्यवादी है। इसका क्या अर्थ है?", text_en:"Planning is futuristic. What does it mean?", opts_hi:["यह अतीत के लिए है।","इसमें भविष्य की तैयारी शामिल है।","यह मानसिक व्यायाम है।","यह प्राथमिक है।"], opts_en:["It is for the past.","It involves preparing for the future.","It is a mental exercise.","It is primary."], correct:1, correctAns:"It involves preparing for the future.", explanation_hi:"नियोजन भविष्य की घटनाओं का पूर्वानुमान लगाकर तैयारी करता है।", explanation_en:"Planning prepares by forecasting future events.", hint_hi:"'भविष्य' शब्द पर ध्यान दें।", hint_en:"Focus on 'future'." },
+      { cat:"Organizing", text_hi:"बहु-उत्पाद वाली बड़ी कंपनी के लिए कौन सी संरचना उपयुक्त है?", text_en:"Which structure suits a large multi-product company?", opts_hi:["कार्यात्मक संरचना","प्रभागीय संरचना","अनौपचारिक संरचना","मैट्रिक्स संरचना"], opts_en:["Functional Structure","Divisional Structure","Informal Structure","Matrix Structure"], correct:1, correctAns:"Divisional Structure", explanation_hi:"प्रभागीय संरचना उत्पाद विशेषीकरण की अनुमति देती है।", explanation_en:"Divisional structure allows product specialization.", hint_hi:"हर उत्पाद का अपना विभाग।", hint_en:"Each product has its own division." },
+      { cat:"Organizing", text_hi:"विकेंद्रीकरण ______ है।", text_en:"Decentralization is ______.", opts_hi:["वैकल्पिक","अनिवार्य","प्रत्यायोजन के समान","संकीर्ण"], opts_en:["Optional","Compulsory","Same as delegation","Narrow"], correct:0, correctAns:"Optional", explanation_hi:"यह शीर्ष प्रबंधन का नीतिगत निर्णय है।", explanation_en:"It is a policy decision of top management.", hint_hi:"प्रत्यायोजन अनिवार्य है, यह वैकल्पिक।", hint_en:"Delegation is compulsory, this is optional." },
+      { cat:"Staffing", text_hi:"संगठन के भीतर से भर्ती को क्या कहते हैं?", text_en:"Recruitment from within the organization is called?", opts_hi:["बाहरी स्रोत","आंतरिक स्रोत","प्रत्यक्ष भर्ती","विज्ञापन"], opts_en:["External source","Internal source","Direct recruitment","Advertisement"], correct:1, correctAns:"Internal source", explanation_hi:"पदोन्नति और स्थानांतरण आंतरिक स्रोत हैं।", explanation_en:"Promotions and transfers are internal sources.", hint_hi:"'भीतर' का अर्थ अंदर।", hint_en:"'Within' means inside." },
+      { cat:"Directing", text_hi:"मास्लो की आवश्यकता पदानुक्रम में प्रतिष्ठा और आत्म-सम्मान किसमें आते हैं?", text_en:"In Maslow's hierarchy, status and self-respect belong to?", opts_hi:["सुरक्षा आवश्यकताएं","सामाजिक आवश्यकताएं","सम्मान की आवश्यकताएं","आत्म-सिद्धि"], opts_en:["Safety needs","Social needs","Esteem needs","Self-actualization"], correct:2, correctAns:"Esteem needs", explanation_hi:"सम्मान की आवश्यकताओं में आत्म-सम्मान और पहचान शामिल हैं।", explanation_en:"Esteem needs include self-respect and recognition.", hint_hi:"'प्रतिष्ठा' का अर्थ एस्टीम।", hint_en:"'Status' means esteem." },
+      { cat:"Financial Management", text_hi:"वित्त का सबसे सस्ता स्रोत कौन सा है?", text_en:"Which is the cheapest source of finance?", opts_hi:["इक्विटी शेयर","पूर्वाधिकार शेयर","प्रतिधारित कमाई","ऋणपत्र"], opts_en:["Equity shares","Preference shares","Retained earnings","Debentures"], correct:2, correctAns:"Retained earnings", explanation_hi:"कोई निर्गमन लागत या ब्याज भुगतान नहीं।", explanation_en:"No floatation cost or interest payment.", hint_hi:"बिना लागत का स्रोत।", hint_en:"Source with no cost." },
+      { cat:"Financial Management", text_hi:"ट्रेडिंग ऑन इक्विटी का लाभ कब उठाया जाता है?", text_en:"When is Trading on Equity beneficial?", opts_hi:["ROI > ब्याज दर","ROI < ब्याज दर","ROI = ब्याज दर","कोई ऋण न हो"], opts_en:["ROI > Interest rate","ROI < Interest rate","ROI = Interest rate","No debt"], correct:0, correctAns:"ROI > Interest rate", explanation_hi:"जब निवेश पर प्रतिफल ऋण की लागत से अधिक हो।", explanation_en:"When return on investment exceeds cost of debt.", hint_hi:"जब कंपनी ज्यादा कमाए।", hint_en:"When company earns more." },
+      { cat:"Financial Markets", text_hi:"बड़ी साख वाली कंपनियों द्वारा जारी प्रॉमिसरी नोट है?", text_en:"Promissory note issued by large creditworthy companies?", opts_hi:["ट्रेजरी बिल","कमर्शियल पेपर","कॉल मनी","जमा प्रमाणपत्र"], opts_en:["Treasury Bill","Commercial Paper","Call Money","Certificate of Deposit"], correct:1, correctAns:"Commercial Paper", explanation_hi:"कमर्शियल पेपर एक असुरक्षित मुद्रा बाजार उपकरण है।", explanation_en:"Commercial Paper is an unsecured money market instrument.", hint_hi:"बड़ी कंपनियों का वचन पत्र।", hint_en:"Big company's promissory note." },
+      { cat:"Financial Markets", text_hi:"SEBI की स्थापना किस वर्ष हुई?", text_en:"SEBI was established in which year?", opts_hi:["1988","1992","1990","1995"], opts_en:["1988","1992","1990","1995"], correct:0, correctAns:"1988", explanation_hi:"1988 में स्थापित, 1992 में वैधानिक शक्तियाँ मिलीं।", explanation_en:"Established 1988, statutory powers in 1992.", hint_hi:"1988 स्थापना, 1992 शक्तियाँ।", hint_en:"1988 establishment, 1992 powers." },
+      { cat:"Marketing", text_hi:"मार्केटिंग मिक्स के '4Ps' किसने दिए?", text_en:"Who gave the '4Ps' of marketing mix?", opts_hi:["फिलिप कोटलर","ई. जेरोम मैकार्थी","पीटर ड्रकर","हेनरी फेयोल"], opts_en:["Philip Kotler","E. Jerome McCarthy","Peter Drucker","Henry Fayol"], correct:1, correctAns:"E. Jerome McCarthy", explanation_hi:"मैकार्थी ने उत्पाद, मूल्य, स्थान, प्रचार प्रस्तावित किया।", explanation_en:"McCarthy proposed Product, Price, Place, Promotion.", hint_hi:"कोटलर ने नहीं, मैकार्थी ने।", hint_en:"Not Kotler, it was McCarthy." },
+      { cat:"Marketing", text_hi:"सुरक्षा का अधिकार, सूचना का अधिकार किसके भाग हैं?", text_en:"Right to safety, right to information are parts of?", opts_hi:["उपभोक्ता उत्तरदायित्व","उपभोक्ता अधिकार","मार्केटिंग मिक्स","व्यावसायिक नैतिकता"], opts_en:["Consumer Responsibilities","Consumer Rights","Marketing Mix","Business Ethics"], correct:1, correctAns:"Consumer Rights", explanation_hi:"ये उपभोक्ता संरक्षण अधिनियम के अधिकार हैं।", explanation_en:"These are rights under the Consumer Protection Act.", hint_hi:"'अधिकार' शब्द दिया गया है।", hint_en:"The word 'right' is given." },
+      { cat:"Marketing", text_hi:"पैकेजिंग का कौन सा स्तर कार्डबोर्ड बॉक्स है?", text_en:"Which packaging level is a cardboard box?", opts_hi:["प्राथमिक","द्वितीयक","परिवहन","तृतीयक"], opts_en:["Primary","Secondary","Transportation","Tertiary"], correct:1, correctAns:"Secondary", explanation_hi:"प्राथमिक तत्काल डिब्बा, द्वितीयक सुरक्षात्मक बॉक्स।", explanation_en:"Primary is immediate container, secondary is the protective box.", hint_hi:"बाहरी डिब्बा द्वितीयक पैकेजिंग।", hint_en:"Outer box is secondary packaging." },
+      { cat:"Principles of Management", text_hi:"फेयोल का कौन सा सिद्धांत कर्मचारियों को प्रोत्साहन देने की सलाह देता है?", text_en:"Which Fayol principle suggests motivating employees?", opts_hi:["अनुशासन","पारिश्रमिक","समता","पदक्रम"], opts_en:["Discipline","Remuneration","Equity","Scalar Chain"], correct:1, correctAns:"Remuneration", explanation_hi:"उचित वेतन कर्मचारियों को प्रेरित करता है।", explanation_en:"Fair pay motivates employees.", hint_hi:"वेतन से संबंधित।", hint_en:"Related to salary." },
+      { cat:"Business Environment", text_hi:"GST लागू करना व्यावसायिक वातावरण का कौन सा आयाम है?", text_en:"Implementing GST is which dimension of business environment?", opts_hi:["आर्थिक","राजनीतिक","कानूनी","सामाजिक"], opts_en:["Economic","Political","Legal","Social"], correct:2, correctAns:"Legal", explanation_hi:"GST एक कानूनी सुधार है।", explanation_en:"GST is a legal reform.", hint_hi:"'कानून' बनाया गया।", hint_en:"A 'law' was made." },
+      { cat:"Planning", text_hi:"'दूरदर्शन 2026' किस प्रकार की योजना है?", text_en:"'Vision 2026' is what type of plan?", opts_hi:["नियम","रणनीति","कार्यक्रम","उद्देश्य"], opts_en:["Rule","Strategy","Programme","Objective"], correct:1, correctAns:"Strategy", explanation_hi:"यह एक व्यापक भविष्य योजना है।", explanation_en:"It is a comprehensive future plan.", hint_hi:"दीर्घकालिक व्यापक योजना।", hint_en:"Long-term comprehensive plan." },
+      { cat:"Organizing", text_hi:"कार्यात्मक संरचना में समूहीकरण किस आधार पर होता है?", text_en:"Functional structure groups on what basis?", opts_hi:["उत्पाद","कार्य","क्षेत्र","ग्राहक"], opts_en:["Product","Function","Region","Customer"], correct:1, correctAns:"Function", explanation_hi:"विपणन, वित्त जैसे कार्यों के आधार पर।", explanation_en:"Based on functions like marketing, finance.", hint_hi:"जैसे HR विभाग, वित्त विभाग।", hint_en:"Like HR dept, Finance dept." },
+      { cat:"Staffing", text_hi:"प्रशिक्षण की कौन सी विधि नौकरी के दौरान नहीं है?", text_en:"Which is NOT an on-the-job training method?", opts_hi:["प्रशिक्षुता","व्याख्यान","अंडरस्टडी","जॉब रोटेशन"], opts_en:["Apprenticeship","Lecture","Understudy","Job Rotation"], correct:1, correctAns:"Lecture", explanation_hi:"व्याख्यान कक्षा में होता है, कार्यस्थल पर नहीं।", explanation_en:"Lectures are classroom-based, not workplace.", hint_hi:"कक्षा में बैठकर सुनना।", hint_en:"Sitting in a classroom." },
+      { cat:"Directing", text_hi:"नेतृत्व की कौन सी शैली में नेता सब कुछ स्वयं तय करता है?", text_en:"Which leadership style has the leader decide everything?", opts_hi:["जनतांत्रिक","निरंकुश","उदारवादी","प्रशिक्षक"], opts_en:["Democratic","Autocratic","Laissez-faire","Coach"], correct:1, correctAns:"Autocratic", explanation_hi:"निरंकुश नेता आदेश देता है, परामर्श नहीं।", explanation_en:"Autocratic leader orders without consultation.", hint_hi:"'ऑटो' मतलब स्वयं।", hint_en:"'Auto' means self." },
+      { cat:"Controlling", text_hi:"नियंत्रण प्रक्रिया का पहला कदम क्या है?", text_en:"What is the first step of the controlling process?", opts_hi:["विचलन विश्लेषण","मानक निर्धारण","प्रदर्शन मापन","सुधारात्मक कार्रवाई"], opts_en:["Deviation analysis","Setting standards","Performance measurement","Corrective action"], correct:1, correctAns:"Setting standards", explanation_hi:"पहले मानक तय होते हैं फिर तुलना होती है।", explanation_en:"First standards are set, then comparison happens.", hint_hi:"'पहले' लक्ष्य तय करो।", hint_en:"'First' set the goal." },
+      { cat:"Financial Management", text_hi:"स्थायी कार्यशील पूंजी को क्या कहते हैं?", text_en:"What is permanent working capital called?", opts_hi:["परिवर्तनशील","नियमित","शुद्ध","सकल"], opts_en:["Variable","Regular","Net","Gross"], correct:1, correctAns:"Regular", explanation_hi:"न्यूनतम स्तर जो हमेशा बना रहता है।", explanation_en:"Minimum level that always remains.", hint_hi:"हमेशा रहने वाली पूंजी।", hint_en:"Capital that always stays." },
+      { cat:"Financial Markets", text_hi:"प्राथमिक बाजार का मुख्य कार्य क्या है?", text_en:"Main function of the primary market?", opts_hi:["पुरानी प्रतिभूतियाँ खरीदना","नई प्रतिभूतियाँ जारी करना","सट्टेबाजी","सूचीबद्धता"], opts_en:["Buy old securities","Issue new securities","Speculation","Listing"], correct:1, correctAns:"Issue new securities", explanation_hi:"कंपनियाँ पहली बार शेयर बेचती हैं।", explanation_en:"Companies sell shares for the first time.", hint_hi:"'पहली बार' बिक्री।", hint_en:"'First time' sale." },
+      { cat:"Marketing", text_hi:"'खरीदो 1 पाओ 1 मुफ्त' क्या कहलाता है?", text_en:"'Buy 1 Get 1 Free' is called?", opts_hi:["विज्ञापन","विक्रय संवर्धन","व्यक्तिगत विक्रय","जनसंपर्क"], opts_en:["Advertising","Sales Promotion","Personal Selling","Public Relations"], correct:1, correctAns:"Sales Promotion", explanation_hi:"यह अल्पकालिक प्रोत्साहन है।", explanation_en:"It is a short-term incentive.", hint_hi:"'मुफ्त' प्रोत्साहन।", hint_en:"'Free' incentive." },
+      { cat:"Consumer Protection", text_hi:"उपभोक्ता मामले कहाँ दर्ज किए जा सकते हैं?", text_en:"Consumer complaints can be filed where?", opts_hi:["सिविल कोर्ट","उपभोक्ता आयोग","लोक अदालत","उच्च न्यायालय"], opts_en:["Civil Court","Consumer Commission","Lok Adalat","High Court"], correct:1, correctAns:"Consumer Commission", explanation_hi:"जिला, राज्य, राष्ट्रीय आयोग।", explanation_en:"District, State, National Commissions.", hint_hi:"उपभोक्ता के लिए विशेष अदालत।", hint_en:"Special court for consumers." },
+      { cat:"Principles of Management", text_hi:"टेलर का 'विभेदक दर प्रणाली' किससे संबंधित है?", text_en:"Taylor's 'Differential Piece Rate' relates to?", opts_hi:["भर्ती","प्रशिक्षण","मजदूरी भुगतान","नियोजन"], opts_en:["Recruitment","Training","Wage payment","Planning"], correct:2, correctAns:"Wage payment", explanation_hi:"कुशल श्रमिकों को अधिक दर से भुगतान।", explanation_en:"Efficient workers get higher rates.", hint_hi:"'दर' मतलब पैसे।", hint_en:"'Rate' means money." },
+      { cat:"Business Environment", text_hi:"'मेक इन इंडिया' किस वातावरण को प्रभावित करता है?", text_en:"'Make in India' affects which environment?", opts_hi:["कानूनी","राजनीतिक","आर्थिक","सभी"], opts_en:["Legal","Political","Economic","All"], correct:3, correctAns:"All", explanation_hi:"यह बहुआयामी प्रभाव डालता है।", explanation_en:"It has multi-dimensional impact.", hint_hi:"सब कुछ बदलता है।", hint_en:"Everything changes." },
+      { cat:"Planning", text_hi:"नियोजन क्यों महत्वपूर्ण है?", text_en:"Why is planning important?", opts_hi:["अनिश्चितता कम करता है","लागत बढ़ाता है","लचीला नहीं","नवाचार रोकता है"], opts_en:["Reduces uncertainty","Increases cost","Inflexible","Stops innovation"], correct:0, correctAns:"Reduces uncertainty", explanation_hi:"पूर्वानुमान से जोखिम कम होता है।", explanation_en:"Forecasting reduces risk.", hint_hi:"भविष्य का अंदाजा।", hint_en:"Predicting future." },
+      { cat:"Organizing", text_hi:"प्रभागीय संरचना का लाभ है?", text_en:"Advantage of divisional structure?", opts_hi:["मितव्ययिता","उत्पाद विशेषीकरण","एकरूपता","सरलता"], opts_en:["Economy","Product specialization","Uniformity","Simplicity"], correct:1, correctAns:"Product specialization", explanation_hi:"हर विभाग अपने उत्पाद पर केंद्रित।", explanation_en:"Each division focuses on its product.", hint_hi:"अलग-अलग उत्पाद, अलग-अलग टीम।", hint_en:"Different products, different teams." },
+      { cat:"Staffing", text_hi:"बाहरी भर्ती का लाभ है?", text_en:"Advantage of external recruitment?", opts_hi:["तेज़","सस्ता","नया कौशल और विचार","कर्मचारी वफादार"], opts_en:["Faster","Cheaper","Fresh skills and ideas","Employee loyalty"], correct:2, correctAns:"Fresh skills and ideas", explanation_hi:"बाहरी लोग नवाचार लाते हैं।", explanation_en:"Outsiders bring innovation.", hint_hi:"'नया खून' मुहावरा।", hint_en:"'New blood' phrase." },
+      { cat:"Directing", text_hi:"हर्ज़बर्ग का सिद्धांत किससे संबंधित है?", text_en:"Herzberg's theory is related to?", opts_hi:["आवश्यकता","अभिप्रेरणा","संचार","नेतृत्व"], opts_en:["Need","Motivation","Communication","Leadership"], correct:1, correctAns:"Motivation", explanation_hi:"हर्ज़बर्ग ने दो-कारक सिद्धांत दिया।", explanation_en:"Herzberg gave the two-factor theory.", hint_hi:"हाइजीन और प्रेरक कारक।", hint_en:"Hygiene and motivator factors." },
+      { cat:"Controlling", text_hi:"नियंत्रण किस पर केंद्रित है?", text_en:"Controlling focuses on?", opts_hi:["भविष्य","विचलन","योजना","कर्मचारी"], opts_en:["Future","Deviation","Plan","Employee"], correct:1, correctAns:"Deviation", explanation_hi:"मानक से विचलन खोजना मुख्य लक्ष्य।", explanation_en:"Finding deviation from standard is the main goal.", hint_hi:"'गलती' ढूँढना।", hint_en:"Finding 'mistakes'." },
+      { cat:"Financial Management", text_hi:"वित्तीय नियोजन का मुख्य लक्ष्य?", text_en:"Main goal of financial planning?", opts_hi:["लागत कम करना","पर्याप्त धन सुनिश्चित करना","ऋण बढ़ाना","लाभांश देना"], opts_en:["Reduce cost","Ensure adequate funds","Increase debt","Pay dividend"], correct:1, correctAns:"Ensure adequate funds", explanation_hi:"जरूरत पड़ने पर पैसा उपलब्ध हो।", explanation_en:"Money available when needed.", hint_hi:"'पर्याप्त' पैसा।", hint_en:"'Adequate' money." },
+      { cat:"Financial Markets", text_hi:"NSE का पूरा नाम?", text_en:"Full form of NSE?", opts_hi:["नेशनल स्टॉक एक्सचेंज","नेशनल सिक्योरिटी एक्सचेंज","न्यू स्टॉक एक्सचेंज","नॉर्थ स्टॉक एक्सचेंज"], opts_en:["National Stock Exchange","National Security Exchange","New Stock Exchange","North Stock Exchange"], correct:0, correctAns:"National Stock Exchange", explanation_hi:"NSE भारत का प्रमुख स्टॉक एक्सचेंज।", explanation_en:"NSE is India's leading stock exchange.", hint_hi:"'नेशनल' स्टॉक एक्सचेंज।", hint_en:"'National' Stock Exchange." },
+      { cat:"Marketing", text_hi:"ब्रांडिंग का मुख्य उद्देश्य?", text_en:"Main objective of branding?", opts_hi:["लागत कम करना","उत्पाद को अलग पहचान देना","कीमत घटाना","वितरण"], opts_en:["Reduce cost","Differentiate product","Lower price","Distribution"], correct:1, correctAns:"Differentiate product", explanation_hi:"ब्रांड उत्पाद को विशिष्ट बनाता है।", explanation_en:"Brand makes the product distinct.", hint_hi:"'अलग' दिखना।", hint_en:"Looking 'different'." },
+      { cat:"Consumer Protection", text_hi:"जिला उपभोक्ता आयोग का क्षेत्राधिकार?", text_en:"Jurisdiction of District Consumer Commission?", opts_hi:["1 करोड़ तक","10 लाख तक","50 लाख तक","2 करोड़ तक"], opts_en:["Up to 1 crore","Up to 10 lakh","Up to 50 lakh","Up to 2 crore"], correct:0, correctAns:"Up to 1 crore", explanation_hi:"वर्तमान सीमा 1 करोड़ रुपये तक।", explanation_en:"Current limit is up to Rs 1 crore.", hint_hi:"सबसे छोटी अदालत की सीमा।", hint_en:"Smallest court's limit." },
+      { cat:"Principles of Management", text_hi:"प्रबंध है:", text_en:"Management is:", opts_hi:["कला","विज्ञान","कला और विज्ञान दोनों","न ही कला न विज्ञान"], opts_en:["Art","Science","Both Art and Science","Neither Art nor Science"], correct:2, correctAns:"Both Art and Science", explanation_hi:"सिद्धांत (विज्ञान) और व्यावहारिक अनुप्रयोग (कला)।", explanation_en:"Principles (science) and practical application (art).", hint_hi:"दोनों पहलू हैं।", hint_en:"Both aspects exist." },
+      { cat:"Business Environment", text_hi:"उदारीकरण का अर्थ है?", text_en:"Liberalization means?", opts_hi:["सरकारी नियंत्रण बढ़ाना","आर्थिक सुधार और खुलापन","निजीकरण बंद करना","सामाजिकवाद"], opts_en:["Increase government control","Economic reforms and openness","Stop privatization","Socialism"], correct:1, correctAns:"Economic reforms and openness", explanation_hi:"1991 के सुधारों ने अर्थव्यवस्था खोली।", explanation_en:"1991 reforms opened the economy.", hint_hi:"'खुलापन' और 'स्वतंत्रता'।", hint_en:"'Openness' and 'freedom'." },
+      { cat:"Planning", text_hi:"प्रक्रिया योजना का उदाहरण है?", text_en:"Example of a procedure plan?", opts_hi:["नियुक्ति नीति","साक्षात्कार प्रक्रिया","बिक्री लक्ष्य","बजट"], opts_en:["Hiring policy","Interview process","Sales target","Budget"], correct:1, correctAns:"Interview process", explanation_hi:"प्रक्रिया चरण-दर-चरण मार्गदर्शिका है।", explanation_en:"Procedure is a step-by-step guide.", hint_hi:"'कैसे करें' का तरीका।", hint_en:"'How to do' method." },
+      { cat:"Organizing", text_hi:"प्रत्यायोजन के तत्व हैं?", text_en:"Elements of delegation?", opts_hi:["अधिकार, उत्तरदायित्व, जवाबदेही","योजना, संगठन, नियंत्रण","भर्ती, प्रशिक्षण, वेतन","उत्पाद, मूल्य, स्थान"], opts_en:["Authority, Responsibility, Accountability","Planning, Organizing, Controlling","Recruitment, Training, Pay","Product, Price, Place"], correct:0, correctAns:"Authority, Responsibility, Accountability", explanation_hi:"प्रत्यायोजन के ये तीन मुख्य स्तंभ हैं।", explanation_en:"These are the three main pillars of delegation.", hint_hi:"'जिम्मेदारी' और 'अधिकार'।", hint_en:"'Responsibility' and 'authority'." },
+      { cat:"Staffing", text_hi:"मानव संसाधन योजना का पहला चरण?", text_en:"First step of HR planning?", opts_hi:["भर्ती","प्रशिक्षण","माँग का पूर्वानुमान","चयन"], opts_en:["Recruitment","Training","Forecasting demand","Selection"], correct:2, correctAns:"Forecasting demand", explanation_hi:"पहले जरूरत का अंदाजा लगाया जाता है।", explanation_en:"First, the need is estimated.", hint_hi:"'कितने चाहिए' पहले सोचो।", hint_en:"Think 'how many needed' first." },
+      { cat:"Directing", text_hi:"संचार का सबसे प्रभावी रूप?", text_en:"Most effective form of communication?", opts_hi:["लिखित","मौखिक","औपचारिक","अनौपचारिक"], opts_en:["Written","Oral","Formal","Informal"], correct:1, correctAns:"Oral", explanation_hi:"तत्काल प्रतिक्रिया और स्पष्टता के कारण।", explanation_en:"Due to immediate feedback and clarity.", hint_hi:"आमने-सामने बात।", hint_en:"Face-to-face talk." },
+      { cat:"Controlling", text_hi:"PERT और CPM किससे संबंधित हैं?", text_en:"PERT and CPM are related to?", opts_hi:["वित्त","नियंत्रण","विपणन","स्टाफिंग"], opts_en:["Finance","Control","Marketing","Staffing"], correct:1, correctAns:"Control", explanation_hi:"ये परियोजना नियंत्रण तकनीकें हैं।", explanation_en:"These are project control techniques.", hint_hi:"प्रोजेक्ट समय प्रबंधन।", hint_en:"Project time management." },
+      { cat:"Financial Management", text_hi:"लाभांश निर्णय प्रभावित होता है?", text_en:"Dividend decision is affected by?", opts_hi:["कमाई","तरलता","कर नीति","उपरोक्त सभी"], opts_en:["Earnings","Liquidity","Tax policy","All of the above"], correct:3, correctAns:"All of the above", explanation_hi:"सभी कारक लाभांश नीति को प्रभावित करते हैं।", explanation_en:"All factors affect dividend policy.", hint_hi:"हर चीज़ मायने रखती है।", hint_en:"Everything matters." },
+      { cat:"Financial Markets", text_hi:"डीमैट खाते का लाभ?", text_en:"Benefit of a Demat account?", opts_hi:["भौतिक प्रमाणपत्र","शीघ्र हस्तांतरण","कागजी कार्रवाई","उपरोक्त में से कोई नहीं"], opts_en:["Physical certificates","Quick transfer","Paperwork","None of the above"], correct:1, correctAns:"Quick transfer", explanation_hi:"इलेक्ट्रॉनिक हस्तांतरण तेज़ होता है।", explanation_en:"Electronic transfer is faster.", hint_hi:"'डिजिटल' और 'तेज़'।", hint_en:"'Digital' and 'fast'." },
+      { cat:"Marketing", text_hi:"विज्ञापन बनाम विक्रय संवर्धन में अंतर?", text_en:"Difference between advertising and sales promotion?", opts_hi:["दीर्घकालिक बनाम अल्पकालिक","महँगा बनाम सस्ता","प्रत्यक्ष बनाम अप्रत्यक्ष","सभी"], opts_en:["Long-term vs Short-term","Expensive vs Cheap","Direct vs Indirect","All"], correct:0, correctAns:"Long-term vs Short-term", explanation_hi:"विज्ञापन छवि बनाता है, संवर्धन तुरंत बिक्री।", explanation_en:"Advertising builds image, promotion gives immediate sales.", hint_hi:"समय अवधि पर ध्यान दें।", hint_en:"Focus on time period." },
+      { cat:"Consumer Protection", text_hi:"उपभोक्ता संरक्षण अधिनियम कब पारित हुआ?", text_en:"Consumer Protection Act passed in?", opts_hi:["1986","2019","2000","1991"], opts_en:["1986","2019","2000","1991"], correct:1, correctAns:"2019", explanation_hi:"नया अधिनियम 2019 में पारित हुआ।", explanation_en:"The new act was passed in 2019.", hint_hi:"सबसे नया कानून।", hint_en:"The newest law." }
+    ];
+
+    let appState = { userName: localStorage.getItem('cuet_bs_user') || '', answers: {}, markedSet: new Set(), visitedSet: new Set(), currentIdx: 0, timeLeft: 45 * 60, timerInterval: null, testActive: false, examSubmitted: false, reviewMode: false, currentLang: 'hi' };
+
+    function t(key, q) {
+      if (!q) return '';
+      if (appState.currentLang === 'en') return q[key+'_en'] || q[key+'_hi'] || '';
+      return q[key+'_hi'] || q[key+'_en'] || '';
+    }
+
+    function calculatePercentile(score) { const maxScore = TOTAL_QS * 5; const minScore = -MAX_ATTEMPT * 1; let normalized = (score - minScore) / (maxScore - minScore); normalized = Math.min(1, Math.max(0, normalized)); return (Math.pow(normalized, 0.85) * 100).toFixed(2); }
+    function formatTimeSec(sec){ let m = Math.floor(sec/60); let s = sec % 60; return `${m}m ${s}s`; }
+    function getPerformanceTag(score) { if (score >= 180) return "🧠 Business Champion"; if (score >= 150) return "💪 Excellent"; if (score >= 100) return "⚡ Good Attempt"; return "📉 Need More Practice"; }
+    function speedAnalysis() { const attempted = Object.keys(appState.answers).length; const timeUsed = 2700 - appState.timeLeft; if (timeUsed <= 0) return "0 Q/min"; return (attempted / (timeUsed / 60)).toFixed(2) + " Q/min"; }
+    function estimateRank(percentile) { return Math.round((100 - parseFloat(percentile)) / 100 * 50000); }
+    function showLoading(msg) { document.getElementById('loadingMessage').innerText = msg; document.getElementById('loadingOverlay').classList.remove('hidden'); }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
+    function showToast(title, icon='success', timer=1800) { Swal.fire({ toast: true, position: 'top-end', icon, title, showConfirmButton: false, timer }); }
+    function updateAttemptStats() { const att = Object.keys(appState.answers).length; document.getElementById('attemptCount').innerText = att; document.getElementById('unansweredCount').innerText = TOTAL_QS - att; document.getElementById('attemptedCountBadge').innerText = att; document.getElementById('trendMsg').innerHTML = att > 25 ? "🔥 Fast Pace" : "⚡ Improving"; }
+    function persistLocal() { if (!appState.testActive || appState.reviewMode) return; const save = { answers: appState.answers, marked: Array.from(appState.markedSet), visited: Array.from(appState.visitedSet), currentIdx: appState.currentIdx, timeLeft: appState.timeLeft, userName: appState.userName, currentLang: appState.currentLang }; localStorage.setItem('cuet_bs_progress', JSON.stringify(save)); }
+    function saveResultToStorage(score, correct, wrong, accuracy) {
+      const results = JSON.parse(localStorage.getItem('cuet_bs_results') || '[]');
+      results.push({ testCode: CURRENT_TEST_CODE, testName: CURRENT_TEST_NAME, userName: appState.userName, score, correct, wrong, accuracy, date: new Date().toISOString(), timeUsed: formatTimeSec(2700 - appState.timeLeft) });
+      if (results.length > 20) results.shift();
+      localStorage.setItem('cuet_bs_results', JSON.stringify(results));
+    }
+    function loadSavedProgress() { const saved = localStorage.getItem('cuet_bs_progress'); if (saved) { try { const d = JSON.parse(saved); if (d.answers && Object.keys(d.answers).length) { appState.answers = d.answers; appState.markedSet = new Set(d.marked); appState.visitedSet = new Set(d.visited); appState.currentIdx = d.currentIdx; appState.timeLeft = d.timeLeft; appState.userName = d.userName || appState.userName; appState.currentLang = d.currentLang || 'hi'; document.getElementById('resumeSection').classList.remove('hidden'); } } catch(e){} } }
+    function startTimerUI() { if (appState.timerInterval) clearInterval(appState.timerInterval); appState.timerInterval = setInterval(() => { if (!appState.testActive || appState.reviewMode) return; if (appState.timeLeft <= 0) { clearInterval(appState.timerInterval); finishExamAuto(); } else { appState.timeLeft--; const mins = Math.floor(appState.timeLeft / 60); const secs = appState.timeLeft % 60; document.getElementById('liveTimer').innerText = `${mins}:${secs.toString().padStart(2,'0')}`; persistLocal(); } }, 1000); }
+    async function finishExamAuto() { if (appState.testActive && !appState.examSubmitted) await submitMockExam(); }
+    function renderPaletteGrid() { const grid = document.getElementById('paletteGrid'); grid.innerHTML = ''; for (let i=0; i<TOTAL_QS; i++) { const btn = document.createElement('div'); btn.className = 'pal-num'; btn.innerText = i+1; if (appState.answers[i] !== undefined) btn.classList.add('pal-answered'); else if (appState.markedSet.has(i)) btn.classList.add('pal-marked'); else if (appState.visitedSet.has(i)) btn.classList.add('pal-visited'); if (i === appState.currentIdx) btn.classList.add('pal-current'); if (appState.reviewMode && appState.answers[i] !== undefined && appState.answers[i] !== QUESTIONS[i].correct) btn.classList.add('pal-wrong-review'); btn.onclick = () => { appState.currentIdx = i; renderCurrentQuestion(); }; grid.appendChild(btn); } }
+    function renderCurrentQuestion() {
+      if ((!appState.testActive && !appState.reviewMode && !appState.examSubmitted)) return;
+      const q = QUESTIONS[appState.currentIdx];
+      const existingImg = document.querySelector('.question-image-container');
+      if (existingImg) existingImg.remove();
+      appState.visitedSet.add(appState.currentIdx);
+      document.getElementById('currentQno').innerText = appState.currentIdx+1;
+      document.getElementById('questionText').innerHTML = t('text', q).replace(/\n/g, '<br>');
+      document.getElementById('sectionLabel').innerHTML = q.cat;
+      document.getElementById('chapterTagDisplay').innerHTML = `🧩 ${q.cat}`;
+      const optsDiv = document.getElementById('optionsList');
+      optsDiv.innerHTML = '';
+      const opts = t('opts', q);
+      if (Array.isArray(opts)) {
+        opts.forEach((opt, idx) => { let extraClass = ""; if (appState.reviewMode) { if (idx === q.correct) extraClass = "correct-opt"; if (appState.answers[appState.currentIdx] === idx && idx !== q.correct) extraClass = "wrong-opt"; } else { if (appState.answers[appState.currentIdx] === idx) extraClass = "active-opt"; } const optDiv = document.createElement('div'); optDiv.className = `option-item ${extraClass}`; optDiv.innerHTML = `<div class="opt-letter">${String.fromCharCode(65+idx)}</div><div style="flex:1">${opt}</div>`; if (!appState.reviewMode) { optDiv.onclick = () => { if (appState.testActive) { if (Object.keys(appState.answers).length >= MAX_ATTEMPT && appState.answers[appState.currentIdx] === undefined) { showToast(`⚠️ Maximum ${MAX_ATTEMPT} attempts reached!`, "warning"); return; } appState.answers[appState.currentIdx] = idx; renderCurrentQuestion(); updateAttemptStats(); showToast("✅ Answer Saved", "success", 600); persistLocal(); } }; } optsDiv.appendChild(optDiv); });
+      }
+      if (appState.reviewMode) { const expDiv = document.createElement("div"); expDiv.style.marginTop = "12px"; expDiv.style.padding = "12px"; expDiv.style.borderRadius = "16px"; expDiv.style.background = "#eef2ff"; if (document.body.classList.contains('dark')) expDiv.style.background = "#1e293b"; expDiv.innerHTML = `<strong>📘 Explanation:</strong><br>${t('explanation', q)}<br><button id="exitReviewBtn" class="btn-block" style="margin-top:12px;">🔙 Exit Review</button>`; optsDiv.appendChild(expDiv); document.getElementById('exitReviewBtn')?.addEventListener('click',()=>{ appState.reviewMode=false; document.getElementById('testPanel').classList.add('hidden'); document.getElementById('resultPanel').classList.remove('hidden'); }); } renderPaletteGrid(); updateAttemptStats(); if(!appState.reviewMode) persistLocal(); }
+    function navigateQuestion(delta) { let newIdx = appState.currentIdx + delta; if (newIdx >= 0 && newIdx < TOTAL_QS) { appState.currentIdx = newIdx; renderCurrentQuestion(); } else showToast(delta>0 ? "📌 Last Question" : "📌 First Question", "info"); }
+    function showHint() { if(appState.reviewMode) return; const q = QUESTIONS[appState.currentIdx]; Swal.fire({ title: '💡 Smart Hint', html: `<div style="text-align:left;"><p><strong>Q${appState.currentIdx+1}:</strong> ${t('text', q)}</p><p>🔍 ${t('hint', q) || 'Think conceptually'}</p><p>📚 ${q.cat}</p></div>`, icon: 'info' }); }
+    function jumpToUnanswered() { for (let i=0;i<TOTAL_QS;i++) if (appState.answers[i]===undefined) { appState.currentIdx=i; renderCurrentQuestion(); showToast(`🎯 Q ${i+1}`,"info"); return; } showToast("🎉 All attempted!","success"); }
+    function jumpToMarked() { let arr=Array.from(appState.markedSet); if(!arr.length){ showToast("⚠️ No marked questions","info"); return; } let next=arr.find(idx=>idx>appState.currentIdx)??arr[0]; appState.currentIdx=next; renderCurrentQuestion(); showToast(`🏷️ Marked Q${next+1}`,"info"); }
+    async function submitScoreToBackend(score, correct, wrong, accuracy) { try { await fetch(APPS_SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ name:appState.userName, score, correct, wrong, accuracy, testMode:'CUET_BS_HARD_MOCK2', testCode: CURRENT_TEST_CODE, testName: CURRENT_TEST_NAME, totalQuestions:TOTAL_QS, difficulty:'Hard', section:'Business Studies' }) }); } catch(e){} }
+    async function submitMockExam() { if(!appState.testActive) return; showLoading("🧠 Evaluating..."); appState.testActive=false; appState.examSubmitted=true; clearInterval(appState.timerInterval); let correct=0,wrong=0; for(let i=0;i<TOTAL_QS;i++){ const ans=appState.answers[i]; if(ans!==undefined) { ans===QUESTIONS[i].correct ? correct++ : wrong++; } } const score=correct*5 - wrong*1; const accuracy=correct+wrong===0?0:((correct/(correct+wrong))*100).toFixed(1); await submitScoreToBackend(score,correct,wrong,accuracy); saveResultToStorage(score, correct, wrong, accuracy); localStorage.removeItem('cuet_bs_progress'); hideLoading(); showResultScreen(score,correct,wrong,accuracy); }
+    function showResultScreen(score,correct,wrong,acc) { document.getElementById('testPanel').classList.add('hidden'); const resDiv=document.getElementById('resultPanel'); resDiv.classList.remove('hidden'); const percentile = calculatePercentile(score); const perfTag = getPerformanceTag(score); const timeUsedSec = 2700 - appState.timeLeft; const speed = speedAnalysis(); const rankEst = estimateRank(percentile); resDiv.innerHTML=`<div class="card-header">🧠 CUET Business Scorecard</div><div style="padding:24px; text-align:center;"><div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;"><div><h3>🏆 Score</h3><span class="result-highlight">${score}</span></div><div><h3>✅ Correct</h3><span style="color:#10b981; font-size:1.8rem;">${correct}</span></div><div><h3>❌ Wrong</h3><span style="color:#ef4444; font-size:1.8rem;">${wrong}</span></div><div><h3>🎯 Accuracy</h3><span style="font-size:1.8rem;">${acc}%</span></div><div><h3>📊 Percentile</h3><span style="font-size:1.8rem; color:#0ea5e9;">${percentile}%</span></div><div><h3>📈 Est. Rank</h3><span style="font-size:1.2rem;">#${rankEst}</span></div><div><h3>⏱️ Time Used</h3><span>${formatTimeSec(timeUsedSec)}</span></div><div><h3>⚡ Speed</h3><span>${speed}</span></div></div><h3 style="margin-top:12px;">${perfTag}</h3><div class="action-row" style="margin-top:24px;"><button id="pdfReportBtn" class="action-btn primary-btn">📄 PDF Report</button><button id="sectionalAnalysisBtn" class="action-btn" style="background:#0f3b2c;color:white;">📊 Sectional</button><button id="exportFullCsvBtn" class="action-btn">📎 Full CSV</button><button id="exportWrongCsvBtn" class="action-btn">⚠️ Wrong CSV</button><button id="leaderboardResultBtn" class="action-btn" style="background:#d97706;color:white;">🏆 Leaderboard</button><button id="reviewTestBtn" class="action-btn" style="background:#0ea5e9;color:white;">🔍 Review Answers</button><button id="newTestBtn" class="action-btn">🔄 New Test</button><button id="prevResultsBtn" class="action-btn" style="background:#6366f1;color:white;">📋 My Results</button></div></div>`; 
+      document.getElementById('pdfReportBtn').onclick = () => { const { jsPDF } = window.jspdf; const doc = new jsPDF(); doc.setFontSize(16); doc.text("CUET Business Studies Full Report", 20, 20); doc.setFontSize(12); doc.text(`Name: ${appState.userName}`, 20, 35); doc.text(`Score: ${score}`, 20, 45); doc.text(`Percentile: ${percentile}%`, 20, 55); doc.save(`CUET_BS_Report_${appState.userName}.pdf`); };
+      document.getElementById('sectionalAnalysisBtn').onclick=()=>{ let cats={}; for(let i=0;i<TOTAL_QS;i++){ let c=QUESTIONS[i].cat; if(!cats[c]) cats[c]={c:0,w:0,u:0}; let a=appState.answers[i]; if(a!==undefined) a===QUESTIONS[i].correct?cats[c].c++:cats[c].w++; else cats[c].u++; } let html='<h3>Sectional Analysis</h3>'; for(let k in cats){ html+=`<div><strong>${k}</strong> ✅${cats[k].c} ❌${cats[k].w} ⚪${cats[k].u}</div>`; } Swal.fire({title:'Business Studies Sectional',html:`${html}<button id="closeSecBtn" class="btn-block">Close</button>`,showConfirmButton:false,didRender:()=>document.getElementById('closeSecBtn')?.addEventListener('click',()=>Swal.close())}); };
+      document.getElementById('exportFullCsvBtn').onclick=()=>exportCSV(false); document.getElementById('exportWrongCsvBtn').onclick=()=>exportCSV(true); document.getElementById('leaderboardResultBtn').onclick=()=>renderLeaderboardModal(); document.getElementById('reviewTestBtn').onclick = () => { appState.reviewMode = true; appState.testActive = false; document.getElementById('resultPanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); renderCurrentQuestion(); }; document.getElementById('newTestBtn').onclick=()=>window.location.reload(); document.getElementById('prevResultsBtn').onclick=()=>showPreviousResults(); }
+    function showPreviousResults() {
+      const results = JSON.parse(localStorage.getItem('cuet_bs_results') || '[]');
+      if (results.length === 0) { Swal.fire('No Results', 'Complete a test to see history.', 'info'); return; }
+      let html = '<div style="max-height:400px; overflow-y:auto;"><table style="width:100%; font-size:0.8rem;"><tr><th>Date</th><th>Score</th><th>Accuracy</th></tr>';
+      results.reverse().forEach(r => { html += `<tr><td>${new Date(r.date).toLocaleDateString()}</td><td>${r.score}</td><td>${r.accuracy}%</td></tr>`; });
+      html += '</table></div><button id="closeResBtn" class="btn-block" style="margin-top:10px;">Close</button>';
+      Swal.fire({ title: `📋 Previous Results (${CURRENT_TEST_CODE})`, html, showConfirmButton: false, didRender: () => document.getElementById('closeResBtn').addEventListener('click', () => Swal.close()) });
+    }
+    function exportCSV(onlyWrong=false) { let rows=[["Q#","Question","Your Answer","Correct","Status","Topic"]]; for(let i=0;i<TOTAL_QS;i++){ const q=QUESTIONS[i]; let ua=appState.answers[i]; let uaText=ua!==undefined ? (Array.isArray(t('opts',q)) ? t('opts',q)[ua] : "NA") : "NA"; let status=ua===undefined?"Unanswered":ua===q.correct?"Correct":"Wrong"; if(onlyWrong && status!=="Wrong") continue; rows.push([i+1, t('text',q).replace(/\n/g,' '), uaText, q.correctAns, status, q.cat]); } let csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'); const blob=new Blob(["\uFEFF"+csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=onlyWrong?`wrong_cuet_bs_${appState.userName}.csv`:`full_cuet_bs_${appState.userName}.csv`; a.click(); URL.revokeObjectURL(a.href); }
+    async function fetchLeaderboard() { try { showLoading("Leaderboard..."); const res=await fetch(`${APPS_SCRIPT_URL}?action=leaderboard&testCode=${CURRENT_TEST_CODE}`); const data=await res.json(); hideLoading(); return Array.isArray(data)?data:[]; } catch(e){ hideLoading(); return []; } }
+    async function renderLeaderboardModal() { let data=await fetchLeaderboard(); if(!data.length) data=[{name:"BS Champion",score:200},{name:"CUET Aspirant",score:180}]; data.sort((a,b)=>b.score-a.score); let top50 = data.slice(0,50); let html=`<div><h3>🏆 CUET BS Leaderboard</h3><div style="max-height:400px; overflow-y:auto;"><table style="width:100%; border-collapse:collapse;"><tr><th>Rank</th><th>Name</th><th>Score</th></tr>`; top50.forEach((e,i)=>html+=`<tr><td>${i+1}</td><td>${e.name||"Anonymous"}</td><td>${e.score}</td></tr>`); html+=`</table></div><button id="closeLBGlobal" class="btn-block" style="margin-top:12px;">Close</button></div>`; Swal.fire({title:'',html,showConfirmButton:false,didRender:()=>document.getElementById('closeLBGlobal')?.addEventListener('click',()=>Swal.close())}); }
+    function init() {
+      document.getElementById('darkModeToggle').onclick=()=>{ document.body.classList.toggle('dark'); document.getElementById('darkModeToggle').innerHTML=document.body.classList.contains('dark')?'<i class="fas fa-sun"></i>':'<i class="fas fa-moon"></i>'; };
+      let startX = 0; document.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }); document.addEventListener('touchend', e => { if (!appState.testActive || appState.reviewMode) return; let dx = e.changedTouches[0].clientX - startX; if (Math.abs(dx) > 40) navigateQuestion(dx > 0 ? -1 : 1); });
+      document.getElementById('langHiBtn').onclick = () => { appState.currentLang = 'hi'; document.getElementById('langHiBtn').classList.add('active-lang'); document.getElementById('langEnBtn').classList.remove('active-lang'); if(appState.testActive || appState.reviewMode) renderCurrentQuestion(); };
+      document.getElementById('langEnBtn').onclick = () => { appState.currentLang = 'en'; document.getElementById('langEnBtn').classList.add('active-lang'); document.getElementById('langHiBtn').classList.remove('active-lang'); if(appState.testActive || appState.reviewMode) renderCurrentQuestion(); };
+      document.getElementById('proceedToInstBtn').onclick=()=>{ const name=document.getElementById('candidateNameField').value.trim(); if(!name){ showToast("⚠️ Please enter name","warning"); return; } appState.userName=name; localStorage.setItem('cuet_bs_user',name); document.getElementById('headerNameDisplay').innerHTML=`<i class="fas fa-user"></i> ${name.substring(0,15)}`; document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.remove('hidden'); };
+      document.getElementById('confirmStartExam').onclick=()=>{ appState.testActive=true; appState.examSubmitted=false; appState.reviewMode=false; appState.answers={}; appState.markedSet.clear(); appState.visitedSet.clear(); appState.currentIdx=0; appState.timeLeft=45*60; localStorage.removeItem('cuet_bs_progress'); document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); startTimerUI(); renderCurrentQuestion(); updateAttemptStats(); };
+      document.getElementById('backToWelcomeBtn').onclick=()=>{ document.getElementById('welcomePanel').classList.remove('hidden'); document.getElementById('instructionsPanel').classList.add('hidden'); };
+      document.getElementById('prevQMobile').onclick=()=>navigateQuestion(-1); document.getElementById('nextQMobile').onclick=()=>navigateQuestion(1); document.getElementById('markReviewMobile').onclick=()=>{ if(appState.testActive && !appState.reviewMode){ appState.markedSet.has(appState.currentIdx)?appState.markedSet.delete(appState.currentIdx):appState.markedSet.add(appState.currentIdx); renderPaletteGrid(); } }; document.getElementById('hintBtnMobile').onclick=()=>showHint(); document.getElementById('clearMobile').onclick=()=>{ if(appState.testActive && !appState.reviewMode){ delete appState.answers[appState.currentIdx]; renderCurrentQuestion(); updateAttemptStats(); } }; document.getElementById('saveAndNextMobile').onclick=()=>{ if(appState.answers[appState.currentIdx]!==undefined) navigateQuestion(1); else showToast("⚠️ Please select an option","error"); }; document.getElementById('finalSubmitTestBtn').onclick=()=>{ if(appState.testActive) Swal.fire({ title:"Submit Exam?", text:"You cannot edit after submission.", icon:"question", showCancelButton:true }).then(r=>{ if(r.isConfirmed) submitMockExam(); }); }; document.getElementById('pauseSaveBtn').onclick=()=>{ persistLocal(); showToast("💾 Progress Saved","success"); }; document.getElementById('fullScreenBtn').onclick=()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }; document.getElementById('quickNavBtn').onclick=()=>jumpToUnanswered(); document.getElementById('jumpMarkedBtn').onclick=()=>jumpToMarked(); document.getElementById('viewLiveLeaderboardBtn').onclick=()=>renderLeaderboardModal(); document.getElementById('resumeMockBtn').onclick=()=>{ const saved=localStorage.getItem('cuet_bs_progress'); if(saved){ const d=JSON.parse(saved); appState.answers=d.answers; appState.markedSet=new Set(d.marked); appState.visitedSet=new Set(d.visited); appState.currentIdx=d.currentIdx; appState.timeLeft=d.timeLeft; appState.userName=d.userName; appState.currentLang=d.currentLang||'hi'; appState.testActive=true; appState.reviewMode=false; document.getElementById('headerNameDisplay').innerHTML=`<i class="fas fa-user"></i> ${appState.userName.substring(0,15)}`; document.getElementById('welcomePanel').classList.add('hidden'); document.getElementById('testPanel').classList.remove('hidden'); if(appState.currentLang==='en'){document.getElementById('langEnBtn').classList.add('active-lang');document.getElementById('langHiBtn').classList.remove('active-lang');} else {document.getElementById('langHiBtn').classList.add('active-lang');document.getElementById('langEnBtn').classList.remove('active-lang');} renderCurrentQuestion(); startTimerUI(); updateAttemptStats(); } else showToast("⚠️ No saved progress","error"); }; document.getElementById('quickStatsBtn').onclick = () => showPreviousResults(); document.getElementById('floatPrevBtn').onclick=()=>navigateQuestion(-1); document.getElementById('floatNextBtn').onclick=()=>navigateQuestion(1);
+      loadSavedProgress(); if(appState.userName){ document.getElementById('headerNameDisplay').innerHTML=`<i class="fas fa-user"></i> ${appState.userName.substring(0,15)}`; document.getElementById('candidateNameField').value=appState.userName; }
+      if(appState.currentLang==='en'){document.getElementById('langEnBtn').classList.add('active-lang');document.getElementById('langHiBtn').classList.remove('active-lang');}
+    }
+    init();
+  })();
+</script>
+</body>
+</html>
